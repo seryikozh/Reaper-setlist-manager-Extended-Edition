@@ -9,7 +9,7 @@ An extended region-based setlist manager for **REAPER** built on the open-source
 - **Estimated Set End (`ETA`):** Live calculation of remaining set duration and estimated finish time (with loop-aware handling).
 - **Project Library:** Browse and trigger project regions outside the current setlist directly in `SHOW` mode.
 - **Project Binding & Recovery:** Per-project or global setlist folders, automatic snapshots, and crash/session recovery (`Recovery`).
-- **Companion & Remote:** Web companion view (`SetlistShow.html`), `ExtState` status/remote hooks, and keyboard shortcuts.
+- **Companion & Remote:** Web companion view (`SetlistShow.html` in REAPER's `reaper_www_root` folder), `ExtState` status/remote hooks, and keyboard shortcuts.
 
 ## Where Setlists Are Stored (`*.reaplaylist.txt`)
 - **Default folder:** `<REAPER Resource Path>/Setlist Manager/Setlists/`
@@ -18,15 +18,16 @@ An extended region-based setlist manager for **REAPER** built on the open-source
 
 ## Repository / Archive Contents
 - `Setlist_Manager_Regions_v2.8.6.lua` — main REAPER ReaScript.
-- `SetlistShow.html` — web companion / monitor interface (supports loading JSON status snapshots).
+- `SetlistShow.html` — web companion / monitor interface (place in REAPER's `reaper_www_root` folder; supports loading JSON status snapshots).
 - `README.md` — installation steps, project overview, features, setlist folder usage, and licensing details.
 
 ## Installation & Quick Start
 1. **Install dependencies in REAPER:**
    - Install **ReaImGui** via *ReaPack -> Browse -> ReaImGui*, then restart REAPER.
    - For keyboard and arrow-key control in `SHOW` mode, also install **js_ReaScriptAPI** via ReaPack.
-2. **Copy & register the script:**
-   - Put `Setlist_Manager_Regions_v2.8.6.lua` in your REAPER scripts folder (e.g., `Scripts/Setlist Manager/`) and optionally place `SetlistShow.html` next to it.
+2. **Copy & register the script and web companion:**
+   - Put `Setlist_Manager_Regions_v2.8.6.lua` in your REAPER scripts folder (e.g., `Scripts/Setlist Manager/`).
+   - Put `SetlistShow.html` inside `<REAPER Resource Path>/reaper_www_root/` (create the `reaper_www_root` folder inside REAPER's resource directory if it doesn't exist yet).
    - Open **Actions -> Show action list...** (key `?`), click **New action... -> Load ReaScript...**, select `Setlist_Manager_Regions_v2.8.6.lua`, and bind a shortcut or toolbar button if desired.
 3. **Setlist files & first launch:**
    - Place `*.reaplaylist.txt` files in `<REAPER Resource Path>/Setlist Manager/Setlists/` (or your chosen folder), create regions on your timeline, assemble/save your setlist in `EDIT` mode, and switch to `SHOW` mode.
@@ -51,7 +52,7 @@ An extended region-based setlist manager for **REAPER** built on the open-source
 - **Прогноз окончания сета (`ETA`):** расчёт оставшегося времени и примерного времени завершения сета с учётом активных повторов (`Loop`).
 - **Библиотека проекта:** быстрый доступ к регионам проекта, не входящим в текущий сет-лист, прямо в режиме `SHOW`.
 - **Привязка к проекту и Recovery:** отдельные папки под проекты или единая глобальная папка, автосохранение слепков и восстановление после сбоя.
-- **Веб-компаньон и управление:** страница `SetlistShow.html`, обмен статусом и командами через `ExtState`, горячие клавиши и пресеты масштаба интерфейса.
+- **Веб-компаньон и управление:** страница `SetlistShow.html` (кладётся в `<папка ресурсов REAPER>/reaper_www_root/`), обмен статусом и командами через `ExtState`, горячие клавиши и пресеты масштаба интерфейса.
 
 ## Куда класть сет-листы (`*.reaplaylist.txt`)
 - **Папка по умолчанию:** `<папка ресурсов REAPER>/Setlist Manager/Setlists/`
@@ -60,15 +61,16 @@ An extended region-based setlist manager for **REAPER** built on the open-source
 
 ## Состав архива / репозитория
 - `Setlist_Manager_Regions_v2.8.6.lua` — основной скрипт для REAPER.
-- `SetlistShow.html` — веб-интерфейс / компаньон (поддерживает загрузку JSON-снимка статуса).
+- `SetlistShow.html` — веб-интерфейс / компаньон (нужно положить в `<папка ресурсов REAPER>/reaper_www_root/`; поддерживает загрузку JSON-снимка статуса).
 - `README.md` — установка, быстрый старт, описание возможностей, работа с папкой сет-листов и лицензия.
 
 ## Установка и быстрый старт
 1. **Установите зависимости в REAPER:**
    - Установите **ReaImGui** через *ReaPack -> Browse -> ReaImGui*, затем перезапустите REAPER.
    - Для управления стрелками и клавишами в режиме `SHOW` дополнительно установите **js_ReaScriptAPI** через ReaPack.
-2. **Скопируйте и подключите скрипт:**
-   - Поместите `Setlist_Manager_Regions_v2.8.6.lua` в папку скриптов REAPER (например, `Scripts/Setlist Manager/`), а рядом при необходимости положите `SetlistShow.html`.
+2. **Скопируйте и подключите скрипт и веб-компаньон:**
+   - Поместите `Setlist_Manager_Regions_v2.8.6.lua` в папку скриптов REAPER (например, `Scripts/Setlist Manager/`).
+   - Поместите `SetlistShow.html` в папку `reaper_www_root` внутри папки ресурсов REAPER (`<папка ресурсов REAPER>/reaper_www_root/`; если её ещё нет, создайте вручную).
    - Откройте **Actions -> Show action list...** (клавиша `?`), нажмите **New action... -> Load ReaScript...**, выберите `Setlist_Manager_Regions_v2.8.6.lua` и при необходимости назначьте хоткей или кнопку на тулбаре.
 3. **Файлы сет-листов и первый запуск:**
    - Положите файлы `*.reaplaylist.txt` в `<папка ресурсов REAPER>/Setlist Manager/Setlists/` (или в выбранную папку), разметьте регионы на таймлайне, сохраните сет-лист в `EDIT` и переключитесь в `SHOW`.
