@@ -1,0 +1,63 @@
+## QUICK INSTALLATION GUIDE — Setlist Manager (Regions) v2.8.6
+
+1. **Install dependencies in REAPER:**
+* Make sure **ReaImGui** is installed (via *ReaPack → Browse → ReaImGui*, then restart REAPER).
+* For keyboard and arrow-key control in **SHOW** mode, also install **js_ReaScriptAPI** via ReaPack.
+
+
+2. **Copy the script files:**
+* Place `Setlist_Manager_Regions_v2.8.6.lua` into your REAPER scripts folder (usually `Scripts/Setlist Manager/` or another convenient folder on your drive).
+* Optionally place `SetlistShow.html` alongside it for the web monitor/companion.
+
+
+3. **Register the Action in REAPER:**
+* Open **Actions → Show action list...** (key `?`).
+* Click **New action... → Load ReaScript...** and select `Setlist_Manager_Regions_v2.8.6.lua`.
+* Assign a keyboard shortcut or toolbar button if needed.
+
+
+4. **First launch:**
+* Run the script in REAPER.
+* Choose a folder to store setlists (default: `Setlist Manager/Setlists` inside your REAPER resource folder).
+* Create regions on the project timeline, add them to the setlist in the **Edit** tab, add sections (`+ SECTION`) if needed, save the setlist, and switch to **Show** mode.
+
+
+
+**Extensions Author:** Kozhenevskii Sergey
+
+**Based on:** JuXReal (`reaper-live-show-controller`, MIT License)
+
+**Donate:** [https://pay.cloudtips.ru/p/797e105d](https://pay.cloudtips.ru/p/797e105d)
+
+---
+
+## БЫСТРАЯ ИНСТРУКЦИЯ ПО УСТАНОВКЕ — Setlist Manager (Regions) v2.8.6
+
+1. **Установите зависимости в REAPER:**
+* Убедитесь, что установлен **ReaImGui** (через *ReaPack → Browse → ReaImGui*, затем перезапустите REAPER).
+* Для управления клавишами и стрелками в режиме **SHOW** дополнительно установите **js_ReaScriptAPI** через ReaPack.
+
+
+2. **Скопируйте файлы скрипта:**
+* Поместите файл `Setlist_Manager_Regions_v2.8.6.lua` в папку скриптов REAPER (обычно `Scripts/Setlist Manager/` или в удобную папку на диске).
+* Рядом можно положить `SetlistShow.html` для веб-монитора/компаньона.
+
+
+3. **Зарегистрируйте Action в REAPER:**
+* Откройте **Actions → Show action list...** (клавиша `?`).
+* Нажмите **New action... → Load ReaScript...** и выберите `Setlist_Manager_Regions_v2.8.6.lua`.
+* При необходимости назначьте горячую клавишу или кнопку на тулбаре.
+
+
+4. **Первый запуск:**
+* Запустите скрипт в REAPER.
+* Выберите папку для хранения сет-листов (по умолчанию `Setlist Manager/Setlists` в папке ресурсов REAPER).
+* Создайте регионы на таймлайне проекта, добавьте их в сет-лист во вкладке **Edit**, при необходимости добавьте разделы (`+ SECTION`), сохраните сет-лист и переключитесь в режим **Show**.
+
+
+
+**Автор расширений:** Kozhenevskii Sergey
+
+**Основа:** JuXReal (`reaper-live-show-controller`, MIT License)
+
+**Донат:** [https://pay.cloudtips.ru/p/797e105d](https://pay.cloudtips.ru/p/797e105d)

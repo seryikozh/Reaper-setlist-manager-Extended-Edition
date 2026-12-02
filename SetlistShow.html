@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setlist Manager — Live Show & Remote Monitor</title>
+  <style>
+    :root {
+      --bg: #0e0e11;
+      --panel: #16161b;
+      --panel-2: #1d1d24;
+      --text: #f5f5f7;
+      --muted: #9a9aa2;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.2);
+      --border: #2f2f3a;
+      --ok: #30d158;
+      --warn: #ff9f0a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    input[type="text"] { cursor: text; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    main {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .status-grid { grid-template-columns: 1fr; }
+    }
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .metric .label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .metric .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .list { display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .row.active { background: var(--accent-soft); border-color: var(--accent); }
+    .row.section { background: #23202a; border-style: dashed; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+    .badge.play { background: rgba(48, 209, 88, 0.2); color: var(--ok); }
+    .badge.pause { background: rgba(255, 159, 10, 0.2); color: var(--warn); }
+    .note { margin-top: 12px; font-size: 12px; color: var(--muted); }
+    a { color: #5ac8fa; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Setlist Manager (Regions) v2.8.6 — Web Companion</h1>
+      <p>Extended by Kozhenevskii Sergey · Based on JuXReal (MIT License)</p>
+    </div>
+    <div class="controls">
+      <span id="connBadge" class="badge">Preview / Demo Mode</span>
+      <button id="btnPrev">⏮ Prev</button>
+      <button id="btnPlay" class="primary">▶ Play / Pause</button>
+      <button id="btnStop">⏹ Stop</button>
+      <button id="btnNext">⏭ Next</button>
+      <button id="btnLoadJson">Load Status JSON</button>
+      <input id="fileJson" type="file" accept=".json,application/json" style="display:none" />
+      <a href="https://pay.cloudtips.ru/p/797e105d" target="_blank" rel="noopener">Donate</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="status-grid">
+        <div class="metric">
+          <div class="label">Now Playing / Selected</div>
+          <div id="nowPlaying" class="val">—</div>
+          <div id="nowMeta" class="meta">Set: —</div>
+        </div>
+        <div class="metric">
+          <div class="label">Region Elapsed</div>
+          <div id="elapsedClock" class="val">00:00:00</div>
+          <div id="songCounter" class="meta">Track 0 / 0</div>
+        </div>
+        <div class="metric">
+          <div class="label">Estimated Set End (ETA)</div>
+          <div id="etaClock" class="val">—:—</div>
+          <div id="nextSong" class="meta">Next: —</div>
+        </div>
+      </div>
+
+      <h2 style="margin: 0 0 10px; font-size: 15px;">Setlist</h2>
+      <div id="setlistContainer" class="list"></div>
+    </section>
+
+    <aside class="card">
+      <h2 style="margin: 0 0 10px; font-size: 15px;">Project Library (Regions outside setlist)</h2>
+      <input id="libSearch" type="text" placeholder="Filter regions..." style="width:100%; margin-bottom:10px;" />
+      <div id="libraryContainer" class="list"></div>
+      <p class="note">
+        Tip: You can load a exported/saved status JSON snapshot via <strong>Load Status JSON</strong> to inspect setlists, sections, and ETA offline, or connect this page to your local REAPER web/companion bridge.
+      </p>
+    </aside>
+  </main>
+
+  <script>
+    const sampleState = {
+      set: "Main Live Show",
+      index: 1,
+      total: 3,
+      playing: false,
+      paused: false,
+      region_name: "01 - Opening Song",
+      region_elapsed_sec: 42,
+      next_region_name: "02 - Drive Track",
+      eta_local: "22:45",
+      loop_active: false,
+      entries: [
+        { type: "section", row: 1, title: "ACT I", subtitle: "Main Set", duration_text: "00:02:00", current: false },
+        { type: "song", row: 2, song_number: 1, name: "01 - Opening Song", duration_sec: 215, current: true, loop: false, continue: true },
+        { type: "song", row: 3, song_number: 2, name: "02 - Drive Track", duration_sec: 248, current: false, loop: true, continue: false },
+        { type: "song", row: 4, song_number: 3, name: "03 - Encore", duration_sec: 196, current: false, loop: false, continue: false }
+      ],
+      library: [
+        { idx: 10, name: "Intro Ambience", duration_sec: 95 },
+        { idx: 11, name: "Crowd / Talkback Bed", duration_sec: 180 }
+      ]
+    };
+
+    let state = sampleState;
+
+    function fmtClock(sec) {
+      sec = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function fmtMin(sec) {
+      return `${(Math.max(0, Number(sec) || 0) / 60).toFixed(1)} min`;
+    }
+
+    function render() {
+      const badge = document.getElementById("connBadge");
+      if (state.playing) {
+        badge.textContent = "PLAYING";
+        badge.className = "badge play";
+      } else if (state.paused) {
+        badge.textContent = "PAUSED";
+        badge.className = "badge pause";
+      } else {
+        badge.textContent = "STOPPED";
+        badge.className = "badge";
+      }
+
+      document.getElementById("nowPlaying").textContent = state.region_name || "—";
+      document.getElementById("nowMeta").textContent = `Set: ${state.set || "—"}`;
+      document.getElementById("elapsedClock").textContent = fmtClock(state.region_elapsed_sec || 0);
+      document.getElementById("songCounter").textContent = `Track ${state.index || 0} / ${state.total || 0}`;
+      document.getElementById("etaClock").textContent = state.loop_active ? "LOOP" : (state.eta_local || "—:—");
+      document.getElementById("nextSong").textContent = `Next: ${state.next_region_name || "—"}`;
+
+      const listEl = document.getElementById("setlistContainer");
+      listEl.innerHTML = "";
+      (state.entries || []).forEach((item) => {
+        const div = document.createElement("div");
+        if (item.type === "section") {
+          div.className = "row section" + (item.current ? " active" : "");
+          div.innerHTML = `
+            <div>
+              <strong>SECTION: ${item.title || "SECTION"}</strong>
+              <div class="meta">${item.subtitle || ""}</div>
+            </div>
+            <div class="meta">${item.duration_text || fmtClock(item.duration_sec)}</div>
+          `;
+        } else {
+          div.className = "row" + (item.current ? " active" : "");
+          const flags = [
+            item.loop ? "Loop" : "",
+            item.continue ? "Continue" : "Stop at end"
+          ].filter(Boolean).join(" · ");
+          div.innerHTML = `
+            <div>
+              <strong>${String(item.song_number || "").padStart(2, "0")}. ${item.name || ""}</strong>
+              <div class="meta">${flags}</div>
+            </div>
+            <div class="meta">${fmtMin(item.duration_sec)}</div>
+          `;
+        }
+        listEl.appendChild(div);
+      });
+
+      const query = (document.getElementById("libSearch").value || "").trim().toLowerCase();
+      const libEl = document.getElementById("libraryContainer");
+      libEl.innerHTML = "";
+      const filtered = (state.library || []).filter((r) => !query || String(r.name || "").toLowerCase().includes(query));
+      if (!filtered.length) {
+        libEl.innerHTML = `<div class="meta">No regions to display</div>`;
+      } else {
+        filtered.forEach((r) => {
+          const div = document.createElement("div");
+          div.className = "row";
+          div.innerHTML = `
+            <div>
+              <strong>#${r.idx} · ${r.name}</strong>
+            </div>
+            <div class="meta">${fmtMin(r.duration_sec)}</div>
+          `;
+          libEl.appendChild(div);
+        });
+      }
+    }
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      const songs = (state.entries || []).filter((e) => e.type === "song");
+      const idx = songs.findIndex((s) => s.current);
+      if (idx > 0) {
+        songs.forEach((s) => (s.current = false));
+        songs[idx - 1].current = true;
+        state.index = songs[idx - 1].song_number;
+        state.region_name = songs[idx - 1].name;
+        state.region_elapsed_sec = 0;
+        render();
+      }
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      const songs = (state.entries || []).filter((e) => e.type === "song");
+      const idx = songs.findIndex((s) => s.current);
+      if (idx >= 0 && idx < songs.length - 1) {
+        songs.forEach((s) => (s.current = false));
+        songs[idx + 1].current = true;
+        state.index = songs[idx + 1].song_number;
+        state.region_name = songs[idx + 1].name;
+        state.next_region_name = songs[idx + 2] ? songs[idx + 2].name : "—";
+        state.region_elapsed_sec = 0;
+        render();
+      }
+    });
+
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      state.playing = !state.playing;
+      state.paused = false;
+      render();
+    });
+
+    document.getElementById("btnStop").addEventListener("click", () => {
+      state.playing = false;
+      state.paused = false;
+      state.region_elapsed_sec = 0;
+      render();
+    });
+
+    document.getElementById("libSearch").addEventListener("input", render);
+
+    const fileInput = document.getElementById("fileJson");
+    document.getElementById("btnLoadJson").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          state = { ...sampleState, ...parsed };
+          render();
+        } catch (err) {
+          alert("Invalid JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
